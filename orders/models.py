@@ -39,6 +39,10 @@ class ServiceOrder(MainModel):
     is_deleted = models.BooleanField(default=False)
     deleted_at = models.DateTimeField(null=True, blank=True)
 
+
+    def __str__(self):
+        return f'#{self.pk} {self.title}'
+
 class OrderImage(MainModel):
     order = models.ForeignKey(ServiceOrder, on_delete=models.CASCADE, related_name='images')
     image = models.ImageField(upload_to='orders/')

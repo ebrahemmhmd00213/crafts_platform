@@ -46,7 +46,9 @@ def find_nearby_technicians(order, max_km=15, limit=20):
     # 3) جلب الفنيين المعتمدين المطابقين لنوع الخدمة
     techs = TechnicianProfile.objects.filter(
         status=TechnicianProfile.Status.APPROVED,
-        service_type_id=order.service_type_id,        # ✅ FK: استخدم _id
+        service_type_id=order.service_type_id,        
+        user__is_phone_verified=True,      
+        user__is_active=True,
         user__latitude__isnull=False,
         user__longitude__isnull=False,
     ).select_related('user')

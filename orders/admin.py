@@ -11,6 +11,7 @@ class ServiceOrderAdmin(admin.ModelAdmin):
     list_filter = ['status', 'service_type', 'is_deleted']
     search_fields = ['title', 'description', 'customer__username', 'technician__username']
     readonly_fields = ['created_at', 'updated_at', 'started_at', 'completed_at', 'deleted_at']
+    list_select_related = ['customer', 'technician', 'service_type']
 
 
 @admin.register(OrderImage)

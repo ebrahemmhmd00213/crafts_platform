@@ -40,7 +40,8 @@ def notify_nearby_technicians(order_id, tech_ids):
                 notification=messaging.Notification(
                     title='طلب خدمة جديد',
                     body=f'يوجد طلب جديد قريب منك (رقم {order_id})',
-                ),
+                                                            ),
+                data={'order_id': str(order_id), 'type': 'new_order'},
                 token=tech.fcm_token,
             ))
             sent += 1

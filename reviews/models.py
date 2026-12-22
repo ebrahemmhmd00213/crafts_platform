@@ -38,8 +38,10 @@ class Review(MainModel):
     class Meta:
         ordering = ['-created_at']
         constraints = [
-            models.UniqueConstraint(fields=['order'], name='one_review_per_order'),
+            models.CheckConstraint(
+                condition=models.Q(stars__gte=1, stars__lte=5),
+                name='review_stars_1_to_5',
+            ),
         ]
-
     def __str__(self):
         return f'تقييم {self.stars}/5 لطلب #{self.order_id}'

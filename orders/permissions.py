@@ -1,22 +1,10 @@
 # orders/permissions.py
 from rest_framework import permissions
+from accounts.permissions import IsCustomer, IsTechnician
 from accounts.models import User
 
 
-class IsCustomer(permissions.BasePermission):
-    def has_permission(self, request, view):
-        return (
-            request.user.is_authenticated
-            and request.user.role == User.Role.CUSTOMER
-        )
 
-
-class IsTechnician(permissions.BasePermission):
-    def has_permission(self, request, view):
-        return (
-            request.user.is_authenticated
-            and request.user.role == User.Role.TECHNICIAN
-        )
 
 
 class IsOrderOwner(permissions.BasePermission):

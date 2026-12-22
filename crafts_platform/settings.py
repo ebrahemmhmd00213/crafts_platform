@@ -56,6 +56,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -101,7 +102,12 @@ DATABASES = {
         'PORT': '5432',
     }
 }
-
+# CACHES = {
+#     'default': {
+#         'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+#         'LOCATION': 'redis://localhost:6379/1',
+#     }
+# }
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
@@ -124,9 +130,8 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
-
-TIME_ZONE = 'UTC'
+LANGUAGE_CODE = 'ar'            # كان 'en-us'
+TIME_ZONE = 'Africa/Cairo'      # كان 'UTC'
 
 USE_I18N = True
 
@@ -148,17 +153,26 @@ CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
-    ),
+                                         ),
+
+    'EXCEPTION_HANDLER': 'crafts_platform.exceptions.custom_exception_handler',
     
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
-    ),
+                                     ),
     
     'DEFAULT_THROTTLE_RATES': {
-            'order_create': '10/hour',
-        },
+    'order_create': '10/hour',
+    'otp': '10/hour',
+    'login': '10/minute',
+    'chat_send': '30/minute',
+
+                                     },
     
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+
+    'DEFAULT_PAGINATION_CLASS': 'crafts_platform.pagination.StandardPagination',   
+    
     
 
 
@@ -184,13 +198,10 @@ from decimal import Decimal
 
 COMMISSION_RATE = Decimal('0.10')   # 10%
 
-import firebase_admin
-from firebase_admin import credentials
+
 
 FIREBASE_CREDENTIALS = BASE_DIR / 'firebase-credentials.json'
-if FIREBASE_CREDENTIALS.exists():
-    cred = credentials.Certificate(str(FIREBASE_CREDENTIALS))
-    firebase_admin.initialize_app(cred)
+
 
 # ===== Twilio (لإرسال OTP) =====
 TWILIO_ACCOUNT_SID = os.environ.get('TWILIO_ACCOUNT_SID', '')

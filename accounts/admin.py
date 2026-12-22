@@ -9,8 +9,12 @@ class UserAdmin(BaseUserAdmin):
     list_filter = ['role', 'is_active', 'is_staff']
     search_fields = ['username', 'email', 'phone']
     fieldsets = BaseUserAdmin.fieldsets + (
-        ('بيانات إضافية', {'fields': ('role', 'phone', 'latitude', 'longitude','fcm_token')}),
-    )
+    ('بيانات إضافية', {'fields': ('role', 'phone', 'is_phone_verified',
+                                  'latitude', 'longitude', 'fcm_token')}),
+                                                                                )
+    add_fieldsets = BaseUserAdmin.add_fieldsets + (
+    ('بيانات إضافية', {'fields': ('role', 'phone')}),
+                                                                                )
 
 
 @admin.register(TechnicianProfile)

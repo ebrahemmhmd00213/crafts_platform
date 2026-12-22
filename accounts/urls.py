@@ -1,6 +1,8 @@
 from django.urls import path
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView,TokenBlacklistView
+from rest_framework_simplejwt.views import TokenRefreshView, TokenBlacklistView
 from .api import (
+    ThrottledTokenObtainPairView,
+# ╚══ [تعديل 1] نهاية
     RegisterView,
       TechnicianProfileView,
       VerifyOTPView,
@@ -12,7 +14,7 @@ from .api import (
 )
 urlpatterns = [
     path('register/', RegisterView.as_view()),
-    path('login/', TokenObtainPairView.as_view()),
+    path('login/', ThrottledTokenObtainPairView.as_view()),
     path('token/refresh/', TokenRefreshView.as_view()),
     path('logout/', TokenBlacklistView.as_view(), name='logout'),
     path('technician-profile/', TechnicianProfileView.as_view()),

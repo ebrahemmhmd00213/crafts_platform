@@ -22,7 +22,7 @@ class Commission(MainModel):
 
     order = models.OneToOneField(
         ServiceOrder,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='commission',
     )
     technician = models.ForeignKey(
@@ -45,10 +45,18 @@ class Commission(MainModel):
         indexes = [
             models.Index(fields=['technician', 'status']),
         ]
-
+        constraints = [
+            models.CheckConstraint(
+                condition=(models.Q(status='paid', paid_at__isnull=False)
+                           | ~models.Q(status='paid')),
+                name='paid_requires_paid_at',
+            ),
+        ]
     def __str__(self):
         return f'عمولة طلب #{self.order_id} - {self.amount} ({self.status})'
 
     @property
     def is_paid(self):
         return self.status == self.Status.PAID
+
+    

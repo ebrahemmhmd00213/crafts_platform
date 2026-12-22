@@ -72,13 +72,36 @@ def notify_order_completed(order):
     )
 
 
-def notify_order_cancelled(order):
-    """إشعار الفني عند إلغاء العميل."""
-    if not order.technician_id:
+def notify_order_cancelled(order, technician=None):
+    """إشعار الفني عند إلغاء العميل.
+
+    نمرّر الفني صراحةً لأن حقل order.technician يُفرَّغ عند الإلغاء.
+    """
+    technician = technician or order.technician
+    if not technician:
         return
     _send(
-        order.technician,
+        technician,
         title='تم إلغاء الطلب',
         body=f'ألغى العميل الطلب #{order.id}',
         data={'order_id': str(order.id), 'type': 'order_cancelled'},
+    )
+
+
+def notify_technician_withdrew(order):
+    """إشعار العميل عند انسحاب الفني."""
+    _send(
+        order.customer,
+        title='انسحب الفني من طلبك',
+        body=f'انسحب الفني من الطلب #{order.id}. يمكنك اختيار عرض آخر.',
+        data={'order_id': str(order.id), 'type': 'technician_withdrew'},
+    )
+
+def notify_new_offer(order, offer):
+    """إشعار العميل عند وصول عرض جديد."""
+    _send(
+        order.customer,
+        title='عرض جديد على طلبك',
+        body=f'وصلك عرض جديد على الطلب #{order.id} بسعر {offer.price}',
+        data={'order_id': str(order.id), 'offer_id': str(offer.id), 'type': 'new_offer'},
     )
