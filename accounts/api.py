@@ -1,7 +1,9 @@
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
-from rest_framework import generics, permissions, status
+from rest_framework import generics, permissions, serializers, status
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -59,6 +61,8 @@ class VerifyOTPView(APIView):
     permission_classes = [permissions.AllowAny]
     throttle_classes = [OTPRateThrottle]
 
+
+    @extend_schema(request=VerifyOTPSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request):
             s = VerifyOTPSerializer(data=request.data)
             s.is_valid(raise_exception=True)
@@ -78,6 +82,7 @@ class ResendOTPView(APIView):
     permission_classes = [permissions.AllowAny]
     throttle_classes = [OTPRateThrottle]
 
+    @extend_schema(request=ResendOTPSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request):
             s = ResendOTPSerializer(data=request.data)
             s.is_valid(raise_exception=True)
@@ -118,6 +123,7 @@ class PasswordResetRequestView(APIView):
     permission_classes = [permissions.AllowAny]
     throttle_classes = [OTPRateThrottle]
 
+    @extend_schema(request=PasswordResetRequestSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request):
             s = PasswordResetRequestSerializer(data=request.data)
             s.is_valid(raise_exception=True)
@@ -133,6 +139,7 @@ class PasswordResetConfirmView(APIView):
     permission_classes = [permissions.AllowAny]
     throttle_classes = [OTPRateThrottle]
 
+    @extend_schema(request=PasswordResetConfirmSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request):
             s = PasswordResetConfirmSerializer(data=request.data)
             s.is_valid(raise_exception=True)
@@ -169,6 +176,13 @@ class PasswordResetConfirmView(APIView):
 class RegisterFCMTokenView(APIView):
     """تسجيل/تحديث FCM token للمستخدم."""
 
+    @extend_schema(
+        request=inline_serializer(
+            name='FCMTokenRequest',
+            fields={'fcm_token': serializers.CharField(max_length=255)},
+        ),
+        responses=OpenApiTypes.OBJECT,
+                                )
     def post(self, request):
         token = request.data.get('fcm_token')
         if not isinstance(token, str) or not token.strip():

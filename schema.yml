@@ -9,11 +9,28 @@ paths:
       description: تسجيل/تحديث FCM token للمستخدم.
       tags:
       - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FCMTokenRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FCMTokenRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FCMTokenRequest'
+        required: true
       security:
       - jwtAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/auth/login/:
     post:
       operationId: auth_login_create
@@ -72,24 +89,58 @@ paths:
       description: تأكيد إعادة التعيين (OTP + كلمة مرور جديدة).
       tags:
       - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+        required: true
       security:
       - jwtAuth: []
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/auth/password-reset/request/:
     post:
       operationId: auth_password_reset_request_create
       description: بدء إعادة تعيين كلمة المرور (يرسل OTP).
       tags:
       - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+        required: true
       security:
       - jwtAuth: []
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/auth/profile/:
     get:
       operationId: auth_profile_retrieve
@@ -187,12 +238,29 @@ paths:
       operationId: auth_resend_otp_create
       tags:
       - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResendOTP'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResendOTP'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResendOTP'
+        required: true
       security:
       - jwtAuth: []
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/auth/technician-profile/:
     post:
       operationId: auth_technician_profile_create
@@ -251,16 +319,46 @@ paths:
       operationId: auth_verify_otp_create
       tags:
       - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyOTP'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerifyOTP'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerifyOTP'
+        required: true
       security:
       - jwtAuth: []
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/commissions/:
     get:
       operationId: commissions_list
-      description: العمولات للقراءة فقط — الإنشاء تلقائي عبر signals.
+      description: العمولات للقراءة فقط. تُنشأ عند إنهاء الطلب، وتُدفع عبر mark_paid.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: رقم الصفحة ضمن النتائج المقسمة.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: عدد النتائج التي يجب إرجاعها في كل صفحة.
+        schema:
+          type: integer
       tags:
       - commissions
       security:
@@ -270,19 +368,18 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Commission'
+                $ref: '#/components/schemas/PaginatedCommissionList'
           description: ''
   /api/commissions/{id}/:
     get:
       operationId: commissions_retrieve
-      description: العمولات للقراءة فقط — الإنشاء تلقائي عبر signals.
+      description: العمولات للقراءة فقط. تُنشأ عند إنهاء الطلب، وتُدفع عبر mark_paid.
       parameters:
       - in: path
         name: id
         schema:
-          type: string
+          type: integer
+        description: نوع رقم صحيح فريد يحدد هذا commission.
         required: true
       tags:
       - commissions
@@ -298,12 +395,13 @@ paths:
   /api/commissions/{id}/mark_paid/:
     post:
       operationId: commissions_mark_paid_create
-      description: العمولات للقراءة فقط — الإنشاء تلقائي عبر signals.
+      description: العمولات للقراءة فقط. تُنشأ عند إنهاء الطلب، وتُدفع عبر mark_paid.
       parameters:
       - in: path
         name: id
         schema:
-          type: string
+          type: integer
+        description: نوع رقم صحيح فريد يحدد هذا commission.
         required: true
       tags:
       - commissions
@@ -330,7 +428,20 @@ paths:
   /api/conversations/:
     get:
       operationId: conversations_list
-      description: المحادثات للقراءة فقط — تُنشأ تلقائياً عند قبول العرض.
+      description: 'المحادثات للقراءة فقط: تُنشأ تلقائياً عند قبول العرض.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: رقم الصفحة ضمن النتائج المقسمة.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: عدد النتائج التي يجب إرجاعها في كل صفحة.
+        schema:
+          type: integer
       tags:
       - conversations
       security:
@@ -340,19 +451,18 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Conversation'
+                $ref: '#/components/schemas/PaginatedConversationList'
           description: ''
   /api/conversations/{id}/:
     get:
       operationId: conversations_retrieve
-      description: المحادثات للقراءة فقط — تُنشأ تلقائياً عند قبول العرض.
+      description: 'المحادثات للقراءة فقط: تُنشأ تلقائياً عند قبول العرض.'
       parameters:
       - in: path
         name: id
         schema:
-          type: string
+          type: integer
+        description: نوع رقم صحيح فريد يحدد هذا conversation.
         required: true
       tags:
       - conversations
@@ -367,14 +477,27 @@ paths:
           description: ''
   /api/conversations/{id}/messages/:
     get:
-      operationId: conversations_messages_retrieve
-      description: جلب رسائل محادثة.
+      operationId: conversations_messages_list
+      description: رسائل محادثة (الأحدث أولاً، بترقيم cursor).
       parameters:
       - in: path
         name: id
         schema:
-          type: string
+          type: integer
+        description: نوع رقم صحيح فريد يحدد هذا conversation.
         required: true
+      - name: page
+        required: false
+        in: query
+        description: رقم الصفحة ضمن النتائج المقسمة.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: عدد النتائج التي يجب إرجاعها في كل صفحة.
+        schema:
+          type: integer
       tags:
       - conversations
       security:
@@ -384,12 +507,25 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Conversation'
+                $ref: '#/components/schemas/PaginatedMessageList'
           description: ''
   /api/messages/:
     get:
       operationId: messages_list
-      description: إرسال/قراءة الرسائل — مع حماية من تعديل/حذف رسائل الآخرين.
+      description: إرسال وقراءة الرسائل. الرسائل غير قابلة للتعديل أو الحذف (أثر للنزاعات).
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: قيمة المؤشر للتقسيم.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: عدد النتائج التي يجب إرجاعها في كل صفحة.
+        schema:
+          type: integer
       tags:
       - messages
       security:
@@ -399,13 +535,11 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Message'
+                $ref: '#/components/schemas/PaginatedMessageList'
           description: ''
     post:
       operationId: messages_create
-      description: إرسال/قراءة الرسائل — مع حماية من تعديل/حذف رسائل الآخرين.
+      description: إرسال وقراءة الرسائل. الرسائل غير قابلة للتعديل أو الحذف (أثر للنزاعات).
       tags:
       - messages
       requestBody:
@@ -432,12 +566,13 @@ paths:
   /api/messages/{id}/:
     get:
       operationId: messages_retrieve
-      description: إرسال/قراءة الرسائل — مع حماية من تعديل/حذف رسائل الآخرين.
+      description: إرسال وقراءة الرسائل. الرسائل غير قابلة للتعديل أو الحذف (أثر للنزاعات).
       parameters:
       - in: path
         name: id
         schema:
-          type: string
+          type: integer
+        description: نوع رقم صحيح فريد يحدد هذا message.
         required: true
       tags:
       - messages
@@ -450,88 +585,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/Message'
           description: ''
-    put:
-      operationId: messages_update
-      description: إرسال/قراءة الرسائل — مع حماية من تعديل/حذف رسائل الآخرين.
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-        required: true
-      tags:
-      - messages
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Message'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/Message'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/Message'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Message'
-          description: ''
-    patch:
-      operationId: messages_partial_update
-      description: إرسال/قراءة الرسائل — مع حماية من تعديل/حذف رسائل الآخرين.
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-        required: true
-      tags:
-      - messages
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedMessage'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedMessage'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PatchedMessage'
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Message'
-          description: ''
-    delete:
-      operationId: messages_destroy
-      description: إرسال/قراءة الرسائل — مع حماية من تعديل/حذف رسائل الآخرين.
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-        required: true
-      tags:
-      - messages
-      security:
-      - jwtAuth: []
-      responses:
-        '204':
-          description: No response body
   /api/offers/:
     get:
       operationId: offers_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: رقم الصفحة ضمن النتائج المقسمة.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: عدد النتائج التي يجب إرجاعها في كل صفحة.
+        schema:
+          type: integer
       tags:
       - offers
       security:
@@ -541,9 +610,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Offer'
+                $ref: '#/components/schemas/PaginatedOfferList'
           description: ''
     post:
       operationId: offers_create
@@ -577,7 +644,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: string
+          type: integer
+        description: نوع رقم صحيح فريد يحدد هذا offer.
         required: true
       tags:
       - offers
@@ -596,7 +664,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: string
+          type: integer
+        description: نوع رقم صحيح فريد يحدد هذا offer.
         required: true
       tags:
       - offers
@@ -627,7 +696,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: string
+          type: integer
+        description: نوع رقم صحيح فريد يحدد هذا offer.
         required: true
       tags:
       - offers
@@ -657,7 +727,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: string
+          type: integer
+        description: نوع رقم صحيح فريد يحدد هذا offer.
         required: true
       tags:
       - offers
@@ -673,7 +744,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: string
+          type: integer
+        description: نوع رقم صحيح فريد يحدد هذا offer.
         required: true
       tags:
       - offers
@@ -701,6 +773,19 @@ paths:
   /api/orders/:
     get:
       operationId: orders_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: رقم الصفحة ضمن النتائج المقسمة.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: عدد النتائج التي يجب إرجاعها في كل صفحة.
+        schema:
+          type: integer
       tags:
       - orders
       security:
@@ -710,9 +795,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ServiceOrder'
+                $ref: '#/components/schemas/PaginatedServiceOrderList'
           description: ''
     post:
       operationId: orders_create
@@ -974,6 +1057,19 @@ paths:
   /api/reviews/:
     get:
       operationId: reviews_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: رقم الصفحة ضمن النتائج المقسمة.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: عدد النتائج التي يجب إرجاعها في كل صفحة.
+        schema:
+          type: integer
       tags:
       - reviews
       security:
@@ -983,9 +1079,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Review'
+                $ref: '#/components/schemas/PaginatedReviewList'
           description: ''
     post:
       operationId: reviews_create
@@ -1019,7 +1113,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: string
+          type: integer
+        description: نوع رقم صحيح فريد يحدد هذا review.
         required: true
       tags:
       - reviews
@@ -1038,7 +1133,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: string
+          type: integer
+        description: نوع رقم صحيح فريد يحدد هذا review.
         required: true
       tags:
       - reviews
@@ -1069,7 +1165,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: string
+          type: integer
+        description: نوع رقم صحيح فريد يحدد هذا review.
         required: true
       tags:
       - reviews
@@ -1099,7 +1196,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: string
+          type: integer
+        description: نوع رقم صحيح فريد يحدد هذا review.
         required: true
       tags:
       - reviews
@@ -1227,10 +1325,19 @@ components:
           type: string
           readOnly: true
         last_message:
-          type: string
+          allOf:
+          - $ref: '#/components/schemas/Message'
+          nullable: true
           readOnly: true
         unread_count:
+          type: integer
+          readOnly: true
+        is_open:
+          type: boolean
+          readOnly: true
+        closes_at:
           type: string
+          format: date-time
           readOnly: true
         created_at:
           type: string
@@ -1241,14 +1348,24 @@ components:
           format: date-time
           readOnly: true
       required:
+      - closes_at
       - created_at
       - customer_name
       - id
+      - is_open
       - last_message
       - order
       - technician_name
       - unread_count
       - updated_at
+    FCMTokenRequest:
+      type: object
+      properties:
+        fcm_token:
+          type: string
+          maxLength: 255
+      required:
+      - fcm_token
     Message:
       type: object
       properties:
@@ -1262,6 +1379,7 @@ components:
           readOnly: true
         content:
           type: string
+          maxLength: 2000
         is_read:
           type: boolean
           readOnly: true
@@ -1288,7 +1406,8 @@ components:
           type: string
           readOnly: true
         technician_rating:
-          type: string
+          type: number
+          format: float
           readOnly: true
         price:
           type: string
@@ -1333,26 +1452,173 @@ components:
       required:
       - id
       - image
-    PatchedMessage:
+    PaginatedCommissionList:
       type: object
+      required:
+      - count
+      - results
       properties:
-        id:
+        count:
           type: integer
-          readOnly: true
-        conversation:
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Commission'
+    PaginatedConversationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
           type: integer
-        sender_name:
+          example: 123
+        next:
           type: string
-          readOnly: true
-        content:
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
           type: string
-        is_read:
-          type: boolean
-          readOnly: true
-        created_at:
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Conversation'
+    PaginatedMessageList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
           type: string
-          format: date-time
-          readOnly: true
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+    PaginatedOfferList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Offer'
+    PaginatedReviewList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Review'
+    PaginatedServiceOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceOrder'
+    PasswordResetConfirm:
+      type: object
+      description: أي serializer فيه حقل phone يوحّد صيغته قبل استخدامه.
+      properties:
+        phone:
+          type: string
+          maxLength: 20
+        code:
+          type: string
+          maxLength: 6
+          minLength: 6
+          pattern: ^[0-9]{6}$
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 8
+      required:
+      - code
+      - new_password
+      - phone
+    PasswordResetRequest:
+      type: object
+      description: أي serializer فيه حقل phone يوحّد صيغته قبل استخدامه.
+      properties:
+        phone:
+          type: string
+          maxLength: 20
+      required:
+      - phone
     PatchedOffer:
       type: object
       properties:
@@ -1365,7 +1631,8 @@ components:
           type: string
           readOnly: true
         technician_rating:
-          type: string
+          type: number
+          format: float
           readOnly: true
         price:
           type: string
@@ -1408,6 +1675,7 @@ components:
           minimum: 1
         comment:
           type: string
+          maxLength: 1000
         created_at:
           type: string
           format: date-time
@@ -1542,6 +1810,15 @@ components:
       - password
       - phone
       - username
+    ResendOTP:
+      type: object
+      description: أي serializer فيه حقل phone يوحّد صيغته قبل استخدامه.
+      properties:
+        phone:
+          type: string
+          maxLength: 20
+      required:
+      - phone
     Review:
       type: object
       properties:
@@ -1562,6 +1839,7 @@ components:
           minimum: 1
         comment:
           type: string
+          maxLength: 1000
         created_at:
           type: string
           format: date-time
@@ -1801,6 +2079,21 @@ components:
       - phone
       - role
       - username
+    VerifyOTP:
+      type: object
+      description: أي serializer فيه حقل phone يوحّد صيغته قبل استخدامه.
+      properties:
+        phone:
+          type: string
+          maxLength: 20
+        code:
+          type: string
+          maxLength: 6
+          minLength: 6
+          pattern: ^[0-9]{6}$
+      required:
+      - code
+      - phone
   securitySchemes:
     jwtAuth:
       type: http

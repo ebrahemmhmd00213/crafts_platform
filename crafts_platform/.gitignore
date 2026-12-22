@@ -1,25 +1,121 @@
-# Python
+# ============================================================
+# .gitignore: مشروع crafts_platform (Django + PostgreSQL)
+# ============================================================
+
+# ===== Python =====
 __pycache__/
 *.py[cod]
-*.pyc
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
 
-# البيئة الافتراضية
+# ===== البيئة الافتراضية =====
 venv/
-.venv/
 env/
+ENV/
+.venv/
+/Lib/
+/Scripts/
+/Include/
+/pyvenv.cfg
+pip-selfcheck.json
 
-# ملفات PostgreSQL المحلية (نسخ احتياطية، dumps)
-*.sql
+# ===== Django =====
+*.log
+local_settings.py
+/staticfiles/
+/static_root/
+/media/          # فيه صور بطاقات الفنيين: لا يُرفع أبداً
+
+# ===== قواعد البيانات =====
+*.sqlite3
+*.sqlite3-journal
+*.sqlite
+*.db
+*.db3
 *.dump
+*.sql.gz
+*.sql.bz2
+*.sql.zip
 *.backup
+*.bak
+pg_dump*
+*.pgdump
+pgdata/
+postgres-data/
+/data/
 
-# ملفات الوسائط التي يرفعها المستخدمون
-media/
+# ===== Redis / Celery =====
+dump.rdb
+celerybeat-schedule*
+*.pid
 
-# ملفات IDE
+# ===== متغيرات البيئة والأسرار =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets.json
+secret_key.txt
+credentials.json
+*-credentials.json
+*service-account*.json
+firebase-credentials.json
+
+# ===== Docker =====
+docker-compose.override.yml
+.docker/
+
+# ===== ملفات مؤقتة =====
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+debug_bundle.txt
+
+# ===== ملفات مولّدة =====
+schema.yml
+
+# ===== IDE / نظام التشغيل =====
 .vscode/
 .idea/
-
-# ملفات سرية (كلمات مرور قاعدة البيانات، مفاتيح API)
-.env
-*.env
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+.ipynb_checkpoints/
+node_modules/
+npm-debug.log*
+yarn-error.log*

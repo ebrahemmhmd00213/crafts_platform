@@ -1,5 +1,5 @@
 # ============================================================
-# .gitignore — مشروع crafts_platform (Django + PostgreSQL)
+# .gitignore: مشروع crafts_platform (Django + PostgreSQL)
 # ============================================================
 
 # ===== Python =====
@@ -41,19 +41,14 @@ pip-selfcheck.json
 local_settings.py
 /staticfiles/
 /static_root/
-/media/
+/media/          # فيه صور بطاقات الفنيين: لا يُرفع أبداً
 
-# ===== قواعد البيانات (تطوير فقط) =====
-# ⚠️ المشروع يستخدم PostgreSQL — لا تُرفع ملفات dump أو backup.
-# ⚠️ إذا كنت تشارك بيانات تجريبية، استثنِ الملف بـ !filename
-
-# SQLite (إن استُخدم محليًا)
+# ===== قواعد البيانات =====
 *.sqlite3
 *.sqlite3-journal
-db.sqlite3
-db.sqlite3-journal
-
-# PostgreSQL dump/backup
+*.sqlite
+*.db
+*.db3
 *.dump
 *.sql.gz
 *.sql.bz2
@@ -62,17 +57,14 @@ db.sqlite3-journal
 *.bak
 pg_dump*
 *.pgdump
-
-# PostgreSQL data directories (احتياطي)
 pgdata/
 postgres-data/
 /data/
-*.pid
 
-# قواعد بيانات كاملة
-*.db
-*.db3
-*.sqlite
+# ===== Redis / Celery =====
+dump.rdb
+celerybeat-schedule*
+*.pid
 
 # ===== متغيرات البيئة والأسرار =====
 .env
@@ -84,13 +76,15 @@ postgres-data/
 secrets.json
 secret_key.txt
 credentials.json
+*-credentials.json
+*service-account*.json
+firebase-credentials.json
 
 # ===== Docker =====
-*.pid
 docker-compose.override.yml
 .docker/
 
-# ===== ملفات مؤقتة ونسخ احتياطية =====
+# ===== ملفات مؤقتة =====
 *.tmp
 *.temp
 *.swp
@@ -103,14 +97,16 @@ docker-compose.override.yml
 .coverage
 .coverage.*
 htmlcov/
+debug_bundle.txt
 
-# ===== IDE / المحررات =====
+# ===== ملفات مولّدة =====
+schema.yml
+
+# ===== IDE / نظام التشغيل =====
 .vscode/
 .idea/
 *.sublime-project
 *.sublime-workspace
-
-# ===== نظام التشغيل =====
 .DS_Store
 .DS_Store?
 ._*
@@ -119,16 +115,11 @@ htmlcov/
 ehthumbs.db
 Thumbs.db
 desktop.ini
-
-# ===== أدوات إضافية =====
 .ipynb_checkpoints/
 node_modules/
 npm-debug.log*
 yarn-error.log*
-debug_bundle.txt
-firebase-credentials.json
-firebase-credentials.json
-firebase-credentials.json.json
-*.json
-!package.json
-!*.example.json
+firebase-credentials*.json
+.env
+media/
+db.sqlite3

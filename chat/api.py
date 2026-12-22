@@ -13,6 +13,7 @@ from .notifications import notify_new_message
 from .pagination import MessageCursorPagination
 from .permissions import IsConversationParticipant
 from .serializers import ConversationSerializer, MessageSerializer
+from .services import chat_is_open
 
 
 class MessageSendThrottle(UserRateThrottle):
@@ -110,11 +111,10 @@ class MessageViewSet(mixins.CreateModelMixin, mixins.ListModelMixin,
         with transaction.atomic():
             # نقفل الطلب: يمنع إرسال رسالة في نفس لحظة الإلغاء أو الانسحاب
             order = ServiceOrder.objects.select_for_update().get(pk=conversation.order_id)
-            if (
-                order.status not in (ServiceOrder.Status.ASSIGNED, ServiceOrder.Status.IN_PROGRESS)
-                or order.technician_id != conversation.technician_id
-            ):
-                raise serializers.ValidationError('المحادثة مغلقة: الطلب غير نشط')
+            if not chat_is_open(order, conversation):
+                raise serializers.ValidationError(
+                    'المحادثة مغلقة: الطلب غير نشط أو انتهت فترة المحادثة بعد الإنهاء'
+                )
 
             message = serializer.save(sender=user)
             Conversation.objects.filter(pk=conversation.pk).update(updated_at=timezone.now())

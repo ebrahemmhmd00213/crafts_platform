@@ -213,3 +213,5 @@ OTP_EXPIRY_MINUTES = 5
 
 # الحد الأقصى لمحاولات التحقق
 OTP_MAX_ATTEMPTS = 5
+
+CHAT_GRACE_PERIOD_HOURS = 48

@@ -4,6 +4,7 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from .models import Conversation, Message
+from .services import chat_closes_at, chat_is_open
 
 
 class MessageSerializer(serializers.ModelSerializer):
@@ -31,12 +32,15 @@ class ConversationSerializer(serializers.ModelSerializer):
     technician_name = serializers.CharField(source='technician.username', read_only=True)
     last_message = serializers.SerializerMethodField()
     unread_count = serializers.SerializerMethodField()
+    is_open = serializers.SerializerMethodField()
+    closes_at = serializers.SerializerMethodField()
 
     class Meta:
         model = Conversation
         fields = [
             'id', 'order', 'customer_name', 'technician_name',
-            'last_message', 'unread_count', 'created_at', 'updated_at',
+            'last_message', 'unread_count', 'is_open', 'closes_at',
+            'created_at', 'updated_at',
         ]
         read_only_fields = ['created_at', 'updated_at']
 
@@ -56,3 +60,13 @@ class ConversationSerializer(serializers.ModelSerializer):
             return annotated
         user = self.context['request'].user
         return obj.messages.filter(is_read=False).exclude(sender=user).count()
+    
+    
+    @extend_schema_field(OpenApiTypes.BOOL)
+    def get_is_open(self, obj):
+        return chat_is_open(obj.order, obj)
+
+    @extend_schema_field(OpenApiTypes.DATETIME)
+    def get_closes_at(self, obj):
+        # null أثناء الطلب النشط (مفتوحة بلا موعد انتهاء)
+        return chat_closes_at(obj.order, obj)
