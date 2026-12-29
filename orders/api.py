@@ -121,8 +121,9 @@ class ServiceOrderViewSet(viewsets.ModelViewSet):
                     | Q(technician=user, status__in=['assigned', 'in_progress'])
                 )
     
-            # admin
-            return base.all()
+            if user.role == User.Role.ADMIN or user.is_staff:
+                return base.all()
+            return base.none()
 
     # ─────────────────────────────────────────────
     # إنشاء الطلب (مع الصور والإشعارات)

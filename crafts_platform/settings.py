@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'reviews.apps.ReviewsConfig', 
     'chat.apps.ChatConfig',
     'commissions',
+    'support',
 ]
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

@@ -32,7 +32,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def validate_role(self, value):
         
-        if value == User.Role.ADMIN:
+        if  value not in  (User.Role.CUSTOMER,User.Role.TECHNICIAN):
             raise serializers.ValidationError('User type not allowed')
         return value
     

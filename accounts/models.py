@@ -17,6 +17,7 @@ class User(AbstractUser):
         CUSTOMER = 'customer'
         TECHNICIAN = 'technician'
         ADMIN = 'admin'
+        SUPPORT = 'support'
 
     role = models.CharField(max_length=15, choices=Role.choices, default=Role.CUSTOMER)
     phone = models.CharField(max_length=20, unique=True)
